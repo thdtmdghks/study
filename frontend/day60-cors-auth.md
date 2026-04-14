@@ -443,3 +443,35 @@ OAuth + PKCE:
   - 리프레시 토큰 로테이션으로 탈취 감지
   - ProtectedRoute로 미인증 접근 차단
 ```
+
+---
+
+## 면접 질문 & 답변
+
+### Q1. CORS 프리플라이트(OPTIONS) 요청이 발생하는 조건과 최적화 방법은?
+
+프리플라이트는 `Content-Type: application/json`, 커스텀 헤더(Authorization), PUT/DELETE/PATCH 메서드 사용 시 발생한다. 브라우저가 실제 요청 전에 OPTIONS 요청을 보내 서버의 허용 여부를 확인한다. 최적화를 위해 서버에서 `Access-Control-Max-Age: 86400`을 설정하면 브라우저가 프리플라이트 결과를 24시간 캐싱하여 동일 요청에 대해 반복 프리플라이트를 생략한다. 또한 `credentials: 'include'` 사용 시 `Access-Control-Allow-Origin`에 와일드카드(`*`)를 쓸 수 없고 구체적인 출처를 지정해야 한다.
+
+### Q2. 토큰을 localStorage에 저장하면 안 되는 이유와 대안은?
+
+localStorage는 JavaScript로 자유롭게 접근할 수 있어 XSS 공격 시 `localStorage.getItem('token')`으로 토큰이 즉시 탈취된다. 대안은 HttpOnly + Secure + SameSite 쿠키에 저장하는 것이다. HttpOnly 속성은 JavaScript 접근을 차단하고, Secure는 HTTPS에서만 전송하며, SameSite는 크로스 사이트 요청에서 쿠키 전송을 제한한다. 액세스 토큰은 15분 같은 짧은 만료 시간을 설정하고, 리프레시 토큰으로 갱신하는 패턴을 사용한다.
+
+### Q3. 리프레시 토큰 로테이션이란 무엇이고 왜 필요한가?
+
+리프레시 토큰 로테이션은 리프레시 토큰 사용 시마다 새 리프레시 토큰을 발급하고 이전 토큰을 무효화하는 방식이다. 만약 공격자가 리프레시 토큰을 탈취하여 사용하면, 정상 사용자가 이미 사용한 토큰을 재사용하게 되어 서버가 토큰 재사용을 감지할 수 있다. 재사용이 감지되면 해당 사용자의 모든 토큰을 무효화하여 피해를 최소화한다. 이는 리프레시 토큰의 긴 만료 시간으로 인한 보안 위험을 완화하는 핵심 전략이다.
+
+---
+
+## 핵심 질문에 대한 답변
+
+> **프론트엔드에서 토큰 안전 저장 방법**
+
+프론트엔드에서 토큰을 저장하는 방법은 localStorage, sessionStorage, 메모리(변수), HttpOnly 쿠키 네 가지가 있으며, 각각 보안 특성이 다르다.
+
+**localStorage**는 XSS에 취약하다. 페이지에 XSS 취약점이 하나라도 있으면 `localStorage.getItem('token')`으로 토큰이 즉시 탈취된다. sessionStorage도 동일한 문제가 있다.
+
+**메모리(변수)**는 JavaScript에서 직접 접근하기 어려워 XSS에 상대적으로 안전하지만, 새로고침이나 탭 전환 시 토큰이 유실되어 사용자 경험이 나빠진다.
+
+**HttpOnly 쿠키**가 가장 안전한 방법이다. HttpOnly 속성은 JavaScript의 `document.cookie` 접근을 완전히 차단하여 XSS로 토큰을 읽을 수 없다. Secure 속성은 HTTPS에서만 쿠키를 전송하고, SameSite=Strict는 크로스 사이트 요청에서 쿠키 전송을 차단하여 CSRF도 방어한다.
+
+권장 패턴은 다음과 같다. 액세스 토큰은 HttpOnly 쿠키에 짧은 만료 시간(15분)으로 저장한다. 리프레시 토큰도 HttpOnly 쿠키에 저장하되, `path: '/auth/refresh'`로 리프레시 엔드포인트에서만 전송되게 제한한다. 리프레시 토큰 로테이션을 적용하여 사용 시마다 새 토큰을 발급하고 이전 토큰을 무효화한다. Axios 인터셉터로 401 응답 시 자동으로 토큰을 리프레시하고 원래 요청을 재시도하면 사용자 경험도 매끄럽게 유지된다.

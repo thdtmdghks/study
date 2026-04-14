@@ -374,3 +374,39 @@ logError(error, { userId: '123', action: 'payment', amount: 50000 });
 - [ ] 네트워크/런타임/렌더링 에러의 처리 전략을 구분할 수 있다
 - [ ] Sentry 초기화 및 Error Boundary 통합을 설정할 수 있다
 - [ ] Structured Logging의 필요성을 설명할 수 있다
+
+---
+
+## 면접 질문 & 답변
+
+### Q1. Suspense의 동작 원리를 설명해주세요. 내부적으로 어떻게 fallback을 보여주나요?
+
+**A.** Suspense는 자식 컴포넌트가 렌더링 중 **Promise를 throw**하면 이를 가장 가까운 Suspense 경계가 포착하여 fallback UI를 렌더링합니다. Promise가 resolve되면 해당 컴포넌트를 다시 렌더링하여 실제 데이터를 표시합니다. 중첩 Suspense를 사용하면 각 섹션이 독립적으로 로딩 상태를 관리할 수 있고, `startTransition`으로 감싸면 fallback 대신 기존 UI를 유지하면서 백그라운드에서 새 콘텐츠를 준비할 수 있습니다.
+
+### Q2. Error Boundary가 잡지 못하는 에러 유형은 무엇이고, 어떻게 처리하나요?
+
+**A.** Error Boundary는 **이벤트 핸들러 내부 에러**, **비동기 코드(setTimeout, Promise)**, **SSR 에러**, **Error Boundary 자체의 에러**를 잡지 못합니다. 이벤트 핸들러 에러는 `try/catch`로 직접 처리하고, 비동기 에러는 `window.addEventListener('unhandledrejection')`과 같은 전역 핸들러로 포착합니다. 모든 레벨의 에러를 Sentry 같은 모니터링 도구로 수집하여 누락 없이 추적하는 것이 실전 전략입니다.
+
+### Q3. Error Boundary에서 에러 복구(retry)는 어떻게 구현하나요?
+
+**A.** Error Boundary의 state를 `{ hasError: false, error: null }`로 리셋하는 `handleRetry` 메서드를 만들고, fallback UI에 "다시 시도" 버튼을 배치합니다. 버튼 클릭 시 state가 초기화되면 자식 컴포넌트가 다시 렌더링을 시도합니다. 추가로 `key` prop을 변경하여 Error Boundary를 강제로 리마운트하는 방법도 있으며, Sentry의 `ErrorBoundary`는 `resetError` 콜백을 기본 제공합니다.
+
+---
+
+## 핵심 질문에 대한 답변
+
+### React 에러 통합 처리 전략
+
+React 애플리케이션의 에러는 크게 **렌더링 에러**, **이벤트 핸들러 에러**, **비동기 에러(네트워크/타이머)** 세 가지로 분류되며, 각각 다른 메커니즘으로 처리해야 합니다.
+
+**1단계 — 렌더링 에러: Error Boundary 계층화**
+Error Boundary를 앱 전체, 섹션, 개별 위젯 수준으로 계층적으로 배치합니다. 가장 가까운 Error Boundary가 에러를 포착하므로, 위젯 하나의 에러가 전체 페이지를 무너뜨리지 않습니다. Suspense와 결합하면 로딩과 에러 상태를 선언적으로 관리할 수 있습니다.
+
+**2단계 — 이벤트 핸들러 에러: try/catch**
+onClick, onSubmit 등 이벤트 핸들러 내부의 에러는 Error Boundary가 잡지 못하므로 `try/catch`로 직접 처리합니다. 에러 발생 시 사용자에게 토스트 알림을 보여주고, 에러 정보를 모니터링 서비스에 전송합니다.
+
+**3단계 — 비동기/전역 에러: 전역 핸들러**
+`window.onerror`와 `window.addEventListener('unhandledrejection')`으로 어디서도 잡히지 않은 에러를 최종 포착합니다. 네트워크 에러는 fetch 래퍼에서 `response.ok` 검증과 커스텀 에러 클래스(HttpError, NetworkError)로 분류합니다.
+
+**4단계 — 모니터링: Sentry 통합**
+모든 레벨의 에러를 Sentry로 수집합니다. `Sentry.ErrorBoundary`로 렌더링 에러를 자동 보고하고, Breadcrumbs로 에러 발생 전 사용자 행동을 추적하며, Structured Logging으로 에러 컨텍스트(userId, action, timestamp)를 구조화하여 디버깅 효율을 높입니다.

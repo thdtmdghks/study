@@ -335,3 +335,37 @@ CSP 설정:
   - nonce 기반으로 인라인 스크립트 제어
   - Report-Only로 먼저 테스트 후 적용
 ```
+
+---
+
+## 면접 질문 & 답변
+
+### Q1. Stored XSS, Reflected XSS, DOM-based XSS의 차이는?
+
+**Stored XSS**는 악성 스크립트가 서버 DB에 저장되어 해당 페이지를 방문하는 모든 사용자에게 실행된다. 게시판 댓글에 `<script>` 태그를 삽입하는 것이 대표적이다. **Reflected XSS**는 URL 파라미터에 포함된 악성 코드가 서버 응답에 그대로 반영되어 실행된다. 피해자가 조작된 링크를 클릭해야 발동한다. **DOM-based XSS**는 서버를 거치지 않고 클라이언트 JavaScript가 `location.hash`나 `innerHTML`을 통해 DOM을 직접 조작할 때 발생한다. SPA에서 가장 주의해야 할 유형이다.
+
+### Q2. CSP(Content Security Policy)란 무엇이고, XSS 방어에 어떻게 도움이 되는가?
+
+CSP는 HTTP 응답 헤더로 브라우저에게 허용하는 리소스 출처를 알려주는 보안 정책이다. `script-src 'self'`로 설정하면 외부 도메인의 스크립트 실행이 차단되어, XSS로 주입된 외부 스크립트가 동작하지 않는다. 인라인 스크립트도 기본적으로 차단되며, 필요한 경우 nonce 기반으로 서버가 생성한 일회성 토큰이 일치하는 스크립트만 허용한다. `Report-Only` 모드로 먼저 테스트하여 정상 기능이 차단되지 않는지 확인한 후 적용하는 것이 안전하다.
+
+### Q3. React에서 dangerouslySetInnerHTML을 사용해야 할 때 어떻게 안전하게 처리하는가?
+
+마크다운 렌더링이나 CMS에서 받은 HTML 콘텐츠를 표시할 때 `dangerouslySetInnerHTML`이 필요할 수 있다. 이때 반드시 DOMPurify 라이브러리로 HTML을 정화(sanitize)한 후 삽입한다. `DOMPurify.sanitize(html)`은 `<script>`, `onerror` 같은 위험한 태그와 속성을 제거하고 안전한 HTML만 남긴다. `ALLOWED_TAGS`와 `ALLOWED_ATTR` 옵션으로 허용할 태그와 속성을 명시적으로 제한하면 더 안전하다.
+
+---
+
+## 핵심 질문에 대한 답변
+
+> **React에서 XSS 방어 내장 메커니즘과 한계**
+
+React는 JSX에서 `{변수}`로 문자열을 렌더링할 때 자동으로 HTML 이스케이핑을 수행한다. `<`, `>`, `&`, `"`, `'` 같은 특수 문자를 HTML 엔티티(`&lt;`, `&gt;` 등)로 변환하여, 사용자 입력에 `<script>alert(1)</script>`가 포함되어도 텍스트로만 표시되고 스크립트로 실행되지 않는다. 이것이 React의 핵심 XSS 방어 메커니즘이다.
+
+그러나 이 자동 이스케이핑이 적용되지 않는 경우가 있다.
+
+첫째, **`dangerouslySetInnerHTML`** — 이름 자체가 경고하듯, 전달된 HTML 문자열을 이스케이핑 없이 그대로 DOM에 삽입한다. 사용자 입력이 포함된 HTML을 정화 없이 넣으면 XSS가 발생한다.
+
+둘째, **`href`에 `javascript:` 프로토콜** — `<a href={userInput}>`에서 `userInput`이 `javascript:alert(document.cookie)`이면 클릭 시 스크립트가 실행된다. React는 href 값을 이스케이핑하지 않으므로 프로토콜 검증이 필요하다.
+
+셋째, **SSR에서 직접 데이터 삽입** — `<script>` 태그 안에 `JSON.stringify(data)`를 넣을 때, data에 `</script>` 문자열이 포함되면 스크립트 태그가 조기 종료되어 XSS가 가능하다. `serialize-javascript` 라이브러리로 안전하게 직렬화해야 한다.
+
+따라서 React의 자동 이스케이핑에 의존하되, 위 세 가지 예외 상황에서는 DOMPurify, 프로토콜 검증, serialize-javascript 같은 추가 방어를 반드시 적용해야 한다.

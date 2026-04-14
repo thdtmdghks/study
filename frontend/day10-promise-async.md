@@ -387,3 +387,48 @@ const b = await res.json(); // ❌ TypeError: body already consumed
    ```
 3. fetch로 POST 요청을 보내고, HTTP 에러와 네트워크 에러를 모두 처리하는 `safeFetch` 함수를 작성하라.
 4. 3개의 독립적인 API 호출을 병렬로 실행하되, 하나가 실패해도 나머지 결과는 받을 수 있도록 구현하라.
+
+
+---
+
+## 면접 질문 & 답변
+
+### Q1. Promise의 3가지 상태와 `Promise.all` vs `Promise.allSettled`의 차이를 설명해주세요.
+
+Promise는 `pending`(대기), `fulfilled`(이행), `rejected`(거부) 3가지 상태를 가진다. `pending`에서 `fulfilled` 또는 `rejected`로 한 번 전환되면 다시 변경할 수 없다(settled). `Promise.all`은 모든 Promise가 fulfilled되면 결과 배열을 반환하고, **하나라도 rejected되면 즉시 전체가 rejected**된다. 모든 결과가 필요한 경우(예: 여러 API 데이터를 조합하여 화면을 구성)에 적합하다. `Promise.allSettled`는 성공/실패 상관없이 **모든 Promise가 settled될 때까지 기다리고**, 각각의 상태와 결과를 담은 배열을 반환한다. 일부 실패해도 나머지 결과가 필요한 경우(예: 여러 서비스의 상태 체크)에 적합하다.
+
+### Q2. `async/await`에서 에러 처리를 하지 않으면 어떤 문제가 발생하나요?
+
+reject된 Promise가 어디에서도 catch되지 않으면 **Unhandled Promise Rejection**이 발생한다. Node.js 15+에서는 프로세스가 종료될 수 있고, 브라우저에서는 콘솔에 에러가 출력된다. 더 심각한 문제는 에러가 조용히 무시되어 앱이 비정상 상태에서 계속 동작하는 것이다. 예를 들어 데이터 로드 실패 후 `undefined` 데이터로 렌더링을 시도하면 연쇄적인 에러가 발생한다. 해결 방법은 `try/catch`로 개별 처리하거나, 호출부에서 `.catch()`를 체이닝하거나, 전역 `unhandledrejection` 이벤트 핸들러를 최후의 안전망으로 설정하는 것이다.
+
+### Q3. `fetch` API에서 HTTP 에러(404, 500)를 처리할 때 주의할 점은 무엇인가요?
+
+`fetch`는 네트워크 장애나 CORS 에러 같은 **네트워크 레벨 실패**에서만 reject된다. HTTP 404, 500 같은 **서버 응답 에러**에서는 reject되지 않고 정상적으로 Response 객체를 반환한다. 따라서 `try/catch`만으로는 HTTP 에러를 잡을 수 없다. 반드시 `res.ok`(status 200~299 여부)를 확인하거나 `res.status`를 검사하여 수동으로 에러를 throw해야 한다. 실무에서는 `if (!res.ok) throw new Error(\`HTTP ${res.status}\`)`와 같은 검증을 포함한 래퍼 함수를 만들어 사용하는 것이 일반적이다.
+
+---
+
+## 핵심 질문에 대한 답변
+
+> **async/await에서 에러 처리를 제대로 하지 않으면 어떤 문제가 발생하는가?**
+
+async/await에서 에러 처리가 미흡하면 여러 단계의 문제가 발생한다.
+
+**1단계: Unhandled Promise Rejection**
+
+`async` 함수 내에서 `await`한 Promise가 reject되었는데 `try/catch`로 감싸지 않았거나, 호출부에서 `.catch()`를 체이닝하지 않으면 Unhandled Promise Rejection이 발생한다. Node.js 15 이상에서는 이 에러가 프로세스를 종료시킬 수 있으며, 브라우저에서는 콘솔에 경고가 출력된다.
+
+**2단계: 조용한 실패(Silent Failure)**
+
+더 위험한 상황은 에러가 발생했지만 아무런 피드백 없이 무시되는 경우다. 예를 들어 `async` 함수를 `await` 없이 호출하면(`loadData()` 대신 `await loadData()`), 반환된 Promise의 rejection이 어디에서도 처리되지 않는다. 앱은 에러를 인지하지 못한 채 `undefined` 데이터로 후속 로직을 실행하게 되고, 이는 예측 불가능한 동작과 디버깅 난이도 상승으로 이어진다.
+
+**3단계: 연쇄적 장애**
+
+API 호출 실패를 처리하지 않으면 `undefined` 응답으로 UI를 렌더링하려 시도하고, 이는 `TypeError: Cannot read properties of undefined`와 같은 2차 에러를 유발한다. React에서는 컴포넌트 전체가 크래시될 수 있다.
+
+**올바른 에러 처리 전략:**
+
+- **개별 try/catch**: 각 `await` 호출을 `try/catch`로 감싸고, 에러 시 기본값 반환이나 사용자 알림을 처리한다.
+- **호출부 catch**: `async` 함수를 호출하는 곳에서 `.catch()`를 체이닝한다.
+- **유틸리티 패턴**: `[error, data]` 튜플을 반환하는 래퍼 함수를 만들어 Go 스타일의 에러 처리를 적용한다.
+- **전역 안전망**: `window.addEventListener('unhandledrejection', handler)`로 미처리 에러를 로깅한다. 단, 이는 최후의 수단이며 개별 처리가 우선이다.
+- **fetch 래퍼**: `res.ok` 검증을 포함한 `safeFetch` 함수를 만들어 HTTP 에러도 reject로 변환한다.

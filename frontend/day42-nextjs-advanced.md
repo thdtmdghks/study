@@ -280,3 +280,39 @@ export async function createPost() {
 - [ ] Suspense를 이용한 스트리밍의 원리를 설명할 수 있는가?
 - [ ] 4가지 캐싱 계층의 위치, 범위, 무효화 방법을 설명할 수 있는가?
 - [ ] `revalidatePath`와 `revalidateTag`의 차이를 이해하는가?
+
+---
+
+## 면접 질문 & 답변
+
+### Q1. Server Actions는 기존 API 라우트와 어떻게 다르고, 어떤 장점이 있나요?
+
+Server Actions는 `'use server'`로 선언된 비동기 함수로, 클라이언트에서 직접 호출할 수 있습니다. 기존 API 라우트(`/api/...`)는 별도의 엔드포인트를 만들고 `fetch`로 호출해야 했지만, Server Actions는 폼의 `action` 속성에 직접 바인딩하거나 클라이언트 컴포넌트에서 함수처럼 호출할 수 있습니다. 이를 통해 보일러플레이트가 줄고, 타입 안전성이 보장되며, Progressive Enhancement(JS 비활성화 시에도 폼 동작)를 자연스럽게 지원합니다. 또한 `revalidatePath`/`revalidateTag`와 결합하여 데이터 변경 후 캐시 무효화를 한 곳에서 처리할 수 있습니다.
+
+### Q2. Suspense를 이용한 스트리밍이 사용자 경험을 어떻게 개선하나요?
+
+전통적인 SSR에서는 모든 데이터가 준비될 때까지 전체 페이지 렌더링이 블로킹됩니다. 스트리밍은 `Suspense` 경계를 기준으로 준비된 부분부터 점진적으로 HTML을 클라이언트에 전송합니다. 빠르게 준비되는 UI(헤더, 네비게이션)는 즉시 표시되고, 느린 데이터(댓글, 추천 목록)는 로딩 폴백을 보여준 후 준비되면 스트리밍으로 교체됩니다. 이를 통해 TTFB와 FCP가 개선되고, 사용자는 전체 데이터 로딩을 기다리지 않고 페이지와 상호작용할 수 있습니다.
+
+### Q3. revalidatePath와 revalidateTag는 각각 언제 사용하나요?
+
+`revalidatePath`는 **특정 경로의 모든 캐시 데이터**를 한번에 무효화합니다. 해당 페이지에서 사용하는 모든 fetch 캐시가 갱신되므로, 페이지 전체를 새로고침해야 할 때 적합합니다.
+
+`revalidateTag`는 fetch 시 지정한 **태그에 해당하는 캐시만 정밀하게 무효화**합니다. 예를 들어 게시글 목록에 `'posts'` 태그를 붙이면, 게시글이 변경될 때 여러 페이지에 걸쳐 있는 게시글 관련 캐시만 선택적으로 갱신할 수 있습니다. 여러 경로에서 동일한 데이터를 사용하는 경우 태그 기반이 더 효율적입니다.
+
+---
+
+## 핵심 질문에 대한 답변
+
+### Next.js 캐싱 계층 동작
+
+Next.js는 4단계 캐싱 계층을 통해 성능을 최적화합니다.
+
+**1단계: Request Memoization**은 단일 서버 렌더링 내에서 동일한 URL과 옵션을 가진 `fetch` 호출을 자동으로 중복 제거합니다. 예를 들어 Header와 Sidebar 컴포넌트가 같은 사용자 API를 호출하면 실제 네트워크 요청은 1번만 발생합니다. 이 캐시는 렌더링이 완료되면 자동으로 소멸합니다.
+
+**2단계: Data Cache**는 fetch 결과를 서버에 영구적으로 저장합니다. 기본값은 `force-cache`로 한번 가져온 데이터는 명시적으로 무효화하기 전까지 유지됩니다. `cache: 'no-store'`로 비활성화하거나, `next: { revalidate: 60 }`으로 시간 기반 갱신, `revalidateTag`로 태그 기반 갱신이 가능합니다.
+
+**3단계: Full Route Cache**는 빌드 시 정적 라우트의 HTML과 RSC Payload를 캐시합니다. `cookies()`, `headers()`, `searchParams` 등 동적 함수를 사용하면 이 캐시가 비활성화되어 매 요청마다 렌더링됩니다.
+
+**4단계: Router Cache**는 클라이언트 측 브라우저 메모리에 방문한 라우트의 RSC Payload를 저장합니다. 뒤로가기/앞으로가기 시 즉시 표시되며, `router.refresh()`로 무효화할 수 있습니다.
+
+각 계층은 독립적으로 동작하며, 데이터 변경 시 `revalidatePath`(경로 기반)나 `revalidateTag`(태그 기반)로 Data Cache와 Full Route Cache를 무효화하고, `router.refresh()`로 Router Cache를 갱신하는 방식으로 제어합니다.

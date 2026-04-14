@@ -450,3 +450,40 @@ const router = createBrowserRouter([
 3. **React Router v6**: 중첩 라우트(`Outlet`), 동적 라우트(`useParams`), loader/action 패턴
 4. **보호된 라우트**: `Navigate` 컴포넌트로 리다이렉트, `location.state`로 원래 경로 보존
 5. **View Transitions API**: 브라우저 네이티브 페이지 전환 애니메이션, 프로그레시브 인핸스먼트로 적용
+
+---
+
+## 면접 질문 & 답변
+
+### Q1. History API의 pushState와 replaceState의 차이, 그리고 popstate 이벤트는 언제 발생하나요?
+
+**A.** `pushState`는 히스토리 스택에 새 항목을 추가하여 뒤로가기가 가능하고, `replaceState`는 현재 항목을 교체하여 뒤로가기 스택에 추가되지 않습니다. 예를 들어 로그인 후 리다이렉트 시 `replaceState`를 사용하면 뒤로가기로 로그인 페이지에 돌아가지 않습니다. `popstate` 이벤트는 **브라우저의 뒤로가기/앞으로가기 버튼**을 누를 때만 발생하며, `pushState`/`replaceState` 호출 시에는 발생하지 않습니다. SPA 라우터는 이 점을 고려하여 프로그래밍 방식 네비게이션 시 별도로 렌더링을 트리거합니다.
+
+### Q2. React Router에서 중첩 라우트(Nested Routes)와 Outlet의 역할을 설명해주세요.
+
+**A.** 중첩 라우트는 부모 라우트 안에 자식 라우트를 정의하여 **레이아웃을 공유**하는 패턴입니다. 부모 컴포넌트에서 `<Outlet />`을 배치하면 현재 URL에 매칭되는 자식 라우트가 그 위치에 렌더링됩니다. 예를 들어 `/dashboard` 레이아웃(사이드바+헤더) 안에 `/dashboard/settings`, `/dashboard/profile` 등이 Outlet 위치에 교체되며 렌더링됩니다. 이를 통해 공통 레이아웃 코드를 중복 없이 재사용할 수 있습니다.
+
+### Q3. 보호된 라우트(Protected Route)는 어떻게 구현하고, 로그인 후 원래 페이지로 돌아가는 방법은?
+
+**A.** ProtectedRoute 컴포넌트에서 인증 상태를 확인하고, 미인증 시 `<Navigate to="/login" state={{ from: location }} replace />`로 리다이렉트합니다. `state`에 현재 location을 저장하는 것이 핵심입니다. 로그인 페이지에서 `useLocation().state?.from?.pathname`으로 원래 경로를 꺼내고, 로그인 성공 후 `navigate(from, { replace: true })`로 돌아갑니다. `replace`를 사용하여 로그인 페이지가 히스토리에 남지 않게 합니다.
+
+---
+
+## 핵심 질문에 대한 답변
+
+### SPA에서 URL 변경 원리
+
+전통적인 웹에서 URL이 변경되면 브라우저가 서버에 새 HTML을 요청하고 전체 페이지를 다시 로드합니다. SPA에서는 **History API**를 사용하여 이 동작을 가로챕니다.
+
+**History API의 핵심 메커니즘**
+`history.pushState(state, title, url)`을 호출하면 브라우저 주소창의 URL이 변경되고 히스토리 스택에 새 항목이 추가되지만, **서버에 요청을 보내지 않습니다**. 브라우저는 단순히 URL을 기록만 할 뿐, 페이지 리로드를 수행하지 않습니다. 이것이 SPA 라우팅의 핵심 원리입니다.
+
+**SPA 라우터의 동작 흐름**
+1. 사용자가 링크를 클릭하면 `<a>` 태그의 기본 동작(서버 요청)을 `e.preventDefault()`로 차단합니다.
+2. `history.pushState()`로 URL만 변경합니다.
+3. 라우터가 변경된 URL을 파싱하여 매칭되는 컴포넌트를 찾습니다.
+4. 해당 컴포넌트를 렌더링합니다.
+5. 사용자가 뒤로가기를 누르면 `popstate` 이벤트가 발생하고, 라우터가 이전 URL에 맞는 컴포넌트를 다시 렌더링합니다.
+
+**서버 설정의 필요성**
+히스토리 라우팅에서 사용자가 `/about`에서 새로고침하면 브라우저가 서버에 `/about`을 요청합니다. SPA는 단일 HTML 파일이므로 서버에 `/about` 경로가 존재하지 않아 404가 발생합니다. 이를 방지하기 위해 서버에서 모든 경로를 `index.html`로 리다이렉트하는 설정(nginx: `try_files $uri /index.html`)이 필수입니다. 해시 라우팅(`/#/about`)은 해시 이후가 서버에 전송되지 않으므로 이 설정이 불필요하지만, SEO와 URL 가독성 면에서 히스토리 라우팅이 표준입니다.

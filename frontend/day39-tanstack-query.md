@@ -382,3 +382,41 @@ function App() {
 4. **낙관적 업데이트**: onMutate(낙관적 반영) → onError(롤백) → onSettled(최종 동기화)
 5. **무한 스크롤**: useInfiniteQuery + IntersectionObserver
 6. **Suspense 통합**: useSuspenseQuery로 로딩 상태를 선언적으로 처리
+
+---
+
+## 면접 질문 & 답변
+
+### Q1. staleTime과 gcTime의 차이를 설명하고, 각각 어떤 기준으로 설정하나요?
+
+**A.** `staleTime`은 데이터를 fresh로 간주하는 시간으로, 이 시간 내에는 컴포넌트가 마운트되거나 윈도우가 포커스되어도 리페치하지 않습니다. `gcTime`은 비활성(언마운트된) 쿼리가 캐시에서 제거되기까지의 시간입니다. 설정 기준은 데이터 특성에 따릅니다 — 사용자 프로필처럼 자주 변하지 않는 데이터는 staleTime을 5~10분으로, 실시간 알림은 0으로 설정합니다. gcTime은 사용자가 페이지를 왔다갔다할 때 캐시 히트를 위해 staleTime보다 길게(보통 10~30분) 설정합니다.
+
+### Q2. 낙관적 업데이트(Optimistic Update)의 구현 흐름과 롤백 메커니즘을 설명해주세요.
+
+**A.** `onMutate`에서 세 가지를 수행합니다: (1) `cancelQueries`로 진행 중인 리페치를 취소하여 낙관적 데이터가 덮어쓰이는 것을 방지, (2) `getQueryData`로 이전 데이터 스냅샷을 저장, (3) `setQueryData`로 캐시를 낙관적으로 업데이트. 서버 요청이 실패하면 `onError`에서 저장해둔 스냅샷으로 캐시를 롤백합니다. 성공/실패 무관하게 `onSettled`에서 `invalidateQueries`를 호출하여 서버와 최종 동기화합니다.
+
+### Q3. useInfiniteQuery로 무한 스크롤을 구현할 때 핵심 설정과 주의점은?
+
+**A.** `getNextPageParam`에서 마지막 페이지의 커서/오프셋을 반환하여 다음 페이지 존재 여부를 결정합니다. `undefined`를 반환하면 `hasNextPage`가 false가 됩니다. 데이터는 `data.pages` 배열에 페이지별로 저장되므로 `pages.flatMap(p => p.items)`로 평탄화합니다. IntersectionObserver로 하단 감지 시 `fetchNextPage`를 호출합니다. 주의점은 `isFetchingNextPage`로 중복 요청을 방지하고, 캐시 무효화 시 모든 페이지가 리페치되므로 데이터 양이 많으면 성능에 주의해야 합니다.
+
+---
+
+## 핵심 질문에 대한 답변
+
+### TanStack Query 캐시 무효화 전략 설계
+
+캐시 무효화 전략의 핵심은 **queryKey 계층 구조 설계**입니다. 이를 통해 뮤테이션 후 정확한 범위의 캐시만 무효화할 수 있습니다.
+
+**queryKey 계층 설계**
+queryKey를 `['entity', 'scope', identifier]` 패턴으로 설계합니다. 예: `['todos']`(전체), `['todos', 'list', { status }]`(필터된 목록), `['todos', 'detail', id]`(상세). `invalidateQueries({ queryKey: ['todos'] })`는 todos로 시작하는 모든 쿼리를 무효화하고, `['todos', 'list']`는 목록만 무효화하여 상세 캐시는 유지합니다.
+
+**뮤테이션별 무효화 범위**
+- 생성(create): 목록 쿼리만 무효화 (`['todos', 'list']`)
+- 수정(update): 해당 상세 캐시를 `setQueryData`로 직접 갱신 + 목록 무효화
+- 삭제(delete): 해당 상세 캐시 제거(`removeQueries`) + 목록 무효화
+
+**직접 캐시 업데이트 vs 무효화**
+서버 응답에 갱신된 전체 데이터가 포함되면 `setQueryData`로 리페치 없이 즉시 반영합니다. 응답이 부분적이거나 다른 쿼리에 영향을 줄 수 있으면 `invalidateQueries`로 리페치합니다. 두 방법을 조합하는 것이 일반적입니다.
+
+**낙관적 업데이트와의 결합**
+사용자 경험이 중요한 액션(좋아요, 토글 등)에는 낙관적 업데이트를 적용합니다. `onMutate`에서 캐시를 즉시 반영하고, `onSettled`에서 무효화로 최종 동기화합니다. 실패 시 `onError`에서 스냅샷으로 롤백하여 데이터 정합성을 보장합니다.

@@ -392,3 +392,58 @@ console.log(new Foo().__proto__ === Foo.prototype); // true
 - [ ] `Object.create()`로 프로토타입 체인을 직접 구성할 수 있다
 - [ ] `class`의 `constructor`, `static`, `#private`, `extends/super`를 사용할 수 있다
 - [ ] `class`가 프로토타입의 문법적 설탕임을 코드로 증명할 수 있다
+
+
+---
+
+## 면접 질문 & 답변
+
+### Q1. JavaScript에서 `this` 바인딩의 4가지 규칙과 우선순위를 설명해주세요.
+
+`this`는 함수 호출 방식에 따라 동적으로 결정된다. (1) **기본 바인딩**: 단독 호출 시 `globalThis`(strict mode에서는 `undefined`). (2) **암시적 바인딩**: `obj.method()` 형태로 호출하면 `obj`가 `this`. (3) **명시적 바인딩**: `call`, `apply`, `bind`로 `this`를 직접 지정. (4) **new 바인딩**: `new` 키워드로 호출하면 새로 생성된 객체가 `this`. 우선순위는 `new > 명시적(call/apply/bind) > 암시적(obj.method) > 기본` 순이다. 화살표 함수는 이 규칙을 따르지 않고 선언 시점의 상위 스코프 `this`를 렉시컬하게 캡처한다.
+
+### Q2. 프로토타입 체인이란 무엇이고, 프로퍼티 탐색은 어떻게 이루어지나요?
+
+JavaScript의 모든 객체는 내부 슬롯 `[[Prototype]]`을 통해 다른 객체를 참조한다. 프로퍼티에 접근할 때 자신에게 해당 프로퍼티가 없으면 `[[Prototype]]`이 가리키는 상위 객체에서 탐색하고, 거기에도 없으면 다시 상위로 올라간다. 이 연쇄적인 탐색 경로가 프로토타입 체인이다. 체인의 끝은 `Object.prototype`이며, 그 `[[Prototype]]`은 `null`이다. `null`까지 도달해도 프로퍼티를 찾지 못하면 `undefined`를 반환한다. `hasOwnProperty`나 `toString` 같은 메서드를 모든 객체에서 사용할 수 있는 이유가 바로 프로토타입 체인을 통해 `Object.prototype`에서 상속받기 때문이다.
+
+### Q3. `call`, `apply`, `bind`의 차이점과 각각의 사용 사례를 설명해주세요.
+
+세 메서드 모두 함수의 `this`를 명시적으로 지정한다. `call`은 인수를 개별적으로 전달하며 즉시 실행한다(`fn.call(obj, a, b)`). `apply`는 인수를 배열로 전달하며 즉시 실행한다(`fn.apply(obj, [a, b])`). `bind`는 `this`가 고정된 새 함수를 반환하며 즉시 실행하지 않는다(`const bound = fn.bind(obj)`). 사용 사례로, `call`은 유사 배열 객체에 배열 메서드를 빌려 쓸 때(`Array.prototype.slice.call(arguments)`), `apply`는 배열을 인수 목록으로 펼칠 때(스프레드 연산자 이전), `bind`는 이벤트 핸들러나 콜백에서 `this`가 소실되는 것을 방지할 때 주로 사용한다.
+
+---
+
+## 핵심 질문에 대한 답변
+
+> **화살표 함수와 일반 함수의 `this` 차이**
+
+일반 함수와 화살표 함수의 `this` 결정 방식은 근본적으로 다르다.
+
+**일반 함수의 `this`는 호출 시점에 동적으로 결정된다.** 같은 함수라도 어떻게 호출하느냐에 따라 `this`가 달라진다. `obj.method()`로 호출하면 `obj`가 `this`이고, 같은 함수를 변수에 할당하여 단독 호출하면 `globalThis`(또는 strict mode에서 `undefined`)가 `this`가 된다. `call`, `apply`, `bind`로 명시적으로 지정할 수도 있고, `new`로 호출하면 새 객체가 `this`가 된다.
+
+**화살표 함수는 자체 `this` 바인딩을 생성하지 않는다.** 대신 함수가 **선언된 위치**의 상위 스코프에서 `this`를 렉시컬하게 캡처한다. 이는 화살표 함수의 내부 슬롯 `[[ThisMode]]`가 `lexical`로 설정되기 때문이다. 한 번 캡처된 `this`는 `call`, `apply`, `bind`로도 변경할 수 없다.
+
+이 차이가 실무에서 가장 크게 드러나는 상황은 **콜백 함수**다. 일반 함수를 콜백으로 전달하면 `this`가 원래 객체에서 분리되는 "암시적 바인딩 소실" 문제가 발생한다:
+
+```js
+const obj = {
+  name: '팀',
+  members: ['A', 'B'],
+  show() {
+    this.members.forEach(function(m) {
+      console.log(this.name); // undefined — this가 obj에서 분리됨
+    });
+  }
+};
+```
+
+화살표 함수를 사용하면 `show()` 메서드의 `this`(= `obj`)를 그대로 캡처하므로 이 문제가 해결된다:
+
+```js
+show() {
+  this.members.forEach((m) => {
+    console.log(this.name); // '팀' — 상위 스코프의 this 캡처
+  });
+}
+```
+
+반면 화살표 함수를 사용하면 안 되는 경우도 있다. 객체의 메서드를 화살표 함수로 정의하면 `this`가 객체가 아닌 상위 스코프(보통 전역)를 가리키게 된다. 프로토타입 메서드, 생성자 함수, `addEventListener`의 콜백(이벤트 타겟이 `this`여야 할 때)에서도 일반 함수를 사용해야 한다.
