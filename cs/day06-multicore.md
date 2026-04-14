@@ -477,7 +477,7 @@ if (flag.load(std::memory_order_acquire)) {
 
 ---
 
-## 4. CS에서의 활용
+## 4. CS 활용
 
 ### 4.1 멀티스레드 프로그래밍에서의 가시성 문제
 

@@ -384,7 +384,7 @@ print(f"비율: {elapsed_list / elapsed_array:.1f}x")
 
 ---
 
-## 4. CS에서의 활용
+## 4. CS 활용
 
 ### 4.1 Java ArrayList vs LinkedList
 

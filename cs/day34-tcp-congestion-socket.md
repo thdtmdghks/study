@@ -255,6 +255,8 @@ fcntl(sockfd, F_SETFL, flags | O_NONBLOCK);
 
 ### 3.1 cwnd 변화 그래프 (Reno 기준)
 
+※ 아래 그래프는 설명을 위해 ssthresh=16으로 가정. 실제 초기값은 65535 bytes가 일반적이다.
+
 ```
 cwnd
 (MSS)

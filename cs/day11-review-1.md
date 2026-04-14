@@ -16,8 +16,8 @@
 | 6 | 멀티코어 | MESI 프로토콜로 캐시 일관성을 유지하고, 메모리 배리어로 가시성 문제를 해결한다 |
 | 7 | 부동소수점 | IEEE 754의 부호/지수/가수 구조 때문에 0.1+0.2≠0.3이며, CISC와 RISC는 설계 철학이 다르다 |
 | 8 | Array vs Linked List | 배열은 캐시 지역성과 O(1) 인덱싱이 강점이고, 연결 리스트는 O(1) 삽입/삭제가 강점이다 |
-| 9 | *(미작성)* | — |
-| 10 | *(미작성)* | — |
+| 9 | HashMap/Bloom Filter | HashMap 내부 구조(해시 충돌, 리사이징), Bloom Filter의 확률적 자료구조 원리 |
+| 10 | Stack/Queue/Deque | Stack(LIFO), Queue(FIFO), Deque의 동작 원리와 상각 분석 |
 
 ---
 

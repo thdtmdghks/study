@@ -587,7 +587,7 @@ Treeify 판단 흐름:
 
 ---
 
-## 4. CS에서의 활용
+## 4. CS 활용
 
 ### 4.1 DB 인덱스 (해시 인덱스)
 
@@ -783,7 +783,7 @@ Google Guava의 `Maps.newHashMapWithExpectedSize(100)`은 이 계산을 자동�
 
 ---
 
-## 6. 핵심 질문에 대한 답변
+## 6. 핵심 질문 답변
 
 ### 6.1 HashMap이 O(n)이 되는 조건
 

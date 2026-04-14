@@ -765,4 +765,4 @@ notification_id = hash(user_id + event_type + event_id + timestamp_bucket)
 
 ---
 
-> **다음 학습**: Day 59에서는 채팅 시스템과 검색 자동완성 설계를 다룬다.
+> **다음 학습**: Day 59에서는 **SOLID 원칙**을 다룬다.

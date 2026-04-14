@@ -20,32 +20,45 @@ OWASP(Open Web Application Security Project)는 웹 애플리케이션의 가장
 
 | 순위 | 항목 | 설명 |
 |------|------|------|
-| A01 | **Injection** | SQL, NoSQL, OS 명령어 등 신뢰할 수 없는 데이터가 인터프리터에 전달 |
-| A02 | **Broken Authentication** | 인증/세션 관리 결함으로 공격자가 타인의 신원을 도용 |
-| A03 | **XSS (Cross-Site Scripting)** | 악성 스크립트가 사용자 브라우저에서 실행 |
-| A04 | **CSRF (Cross-Site Request Forgery)** | 인증된 사용자의 권한으로 의도하지 않은 요청 실행 |
-| A05 | **SSRF (Server-Side Request Forgery)** | 서버가 공격자가 지정한 URL로 요청을 보내도록 유도 |
-| A06 | **Insecure Deserialization** | 악의적으로 조작된 직렬화 데이터로 원격 코드 실행 |
+| A01 | **Broken Access Control** | 권한 없는 리소스에 접근, 권한 상승 |
+| A02 | **Cryptographic Failures** | 민감 데이터 노출, 약한 암호화 |
+| A03 | **Injection** | SQL, NoSQL, OS 명령어, LDAP 인젝션 |
+| A04 | **Insecure Design** | 설계 단계의 보안 결함 |
+| A05 | **Security Misconfiguration** | 불필요한 기능 활성화, 기본 설정 사용 |
+| A06 | **Vulnerable Components** | 알려진 취약점이 있는 라이브러리 사용 |
+| A07 | **Auth Failures** | 인증/세션 관리 결함 |
+| A08 | **Software & Data Integrity** | CI/CD 파이프라인, 업데이트 무결성 미검증 |
+| A09 | **Logging & Monitoring Failures** | 불충분한 로깅, 모니터링 부재 |
+| A10 | **SSRF** | 서버가 공격자 지정 URL로 요청 |
 
 ```
-┌─────────────────────────────────────────────────┐
-│              OWASP Top 10 위협 관계도             │
-├─────────────────────────────────────────────────┤
-│                                                 │
-│   [사용자 입력]                                   │
-│       │                                         │
-│       ├──→ Injection (A01)  ──→ DB/OS 침투       │
-│       ├──→ XSS (A03)       ──→ 클라이언트 공격    │
-│       └──→ Deserialization  ──→ 서버 코드 실행    │
-│                                                 │
-│   [인증/세션]                                     │
-│       ├──→ Broken Auth (A02) ──→ 계정 탈취       │
-│       └──→ CSRF (A04)       ──→ 권한 도용        │
-│                                                 │
-│   [서버 요청]                                     │
-│       └──→ SSRF (A05)       ──→ 내부망 접근       │
-│                                                 │
-└─────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────┐
+│                OWASP Top 10 위협 관계도                   │
+├─────────────────────────────────────────────────────────┤
+│                                                         │
+│   [접근 제어]                                             │
+│       └──→ Broken Access Control (A01) ──→ 권한 상승     │
+│                                                         │
+│   [데이터 보호]                                           │
+│       └──→ Cryptographic Failures (A02) ──→ 데이터 노출  │
+│                                                         │
+│   [사용자 입력]                                           │
+│       └──→ Injection (A03) ──→ DB/OS 침투                │
+│                                                         │
+│   [설계/구성]                                             │
+│       ├──→ Insecure Design (A04) ──→ 구조적 결함         │
+│       ├──→ Security Misconfiguration (A05) ──→ 설정 노출 │
+│       └──→ Vulnerable Components (A06) ──→ 공급망 공격   │
+│                                                         │
+│   [인증/무결성]                                           │
+│       ├──→ Auth Failures (A07) ──→ 계정 탈취             │
+│       └──→ Software & Data Integrity (A08) ──→ 변조      │
+│                                                         │
+│   [운영/서버]                                             │
+│       ├──→ Logging & Monitoring Failures (A09) ──→ 탐지 실패│
+│       └──→ SSRF (A10) ──→ 내부망 접근                    │
+│                                                         │
+└─────────────────────────────────────────────────────────┘
 ```
 
 ---
