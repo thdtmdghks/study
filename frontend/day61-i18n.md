@@ -138,6 +138,8 @@ t('message', { count: 1 }); // "1 message"
 t('message', { count: 5 }); // "5 messages"
 ```
 
+> ※ 한국어는 CLDR 규칙상 복수형 구분이 없다 (항상 other만 사용). 영어는 one/other, 아랍어는 zero/one/two/few/many/other로 구분된다.
+
 ---
 
 ## 3. RTL (Right-to-Left) 지원

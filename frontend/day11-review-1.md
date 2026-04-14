@@ -7,13 +7,13 @@
 | 1 | HTML 시맨틱 태그 | `<header>`, `<main>`, `<section>` 등 의미 있는 태그로 문서 구조를 명확히 전달한다. |
 | 2 | HTML 접근성(a11y) | ARIA 속성, alt 텍스트, 키보드 내비게이션으로 모든 사용자가 콘텐츠에 접근할 수 있게 한다. |
 | 3 | CSS Box Model | 모든 요소는 content → padding → border → margin 순으로 구성된 박스이다. |
-| 4 | CSS Flexbox | 1차원 레이아웃 — `justify-content`(주축)와 `align-items`(교차축)로 정렬한다. |
-| 5 | CSS Grid | 2차원 레이아웃 — `grid-template-rows/columns`로 행·열을 동시에 제어한다. |
-| 6 | 반응형 디자인 | 미디어 쿼리 + 상대 단위(%, rem, vw)로 다양한 화면 크기에 대응한다. |
-| 7 | CSS 애니메이션 | `transition`은 상태 변화, `@keyframes` + `animation`은 복잡한 동작을 정의한다. |
-| 8 | JS 실행 컨텍스트 & 스코프 | 코드 실행 시 생성되는 환경이며, 변수 접근 범위(스코프 체인)를 결정한다. |
-| 9 | this 바인딩 | 호출 방식(일반/메서드/생성자/화살표/bind·call·apply)에 따라 this가 달라진다. |
-| 10 | 이벤트 루프 & Promise | 콜 스택 → 마이크로태스크(Promise) → 매크로태스크(setTimeout) 순으로 실행된다. |
+| 4 | CSS Flexbox & Grid | Flexbox는 1차원, Grid는 2차원 레이아웃 — 용도에 따라 조합하여 사용한다. |
+| 5 | 반응형 디자인 | 미디어 쿼리 + 상대 단위(%, rem, vw)로 다양한 화면 크기에 대응한다. |
+| 6 | CSS 애니메이션 | `transition`은 상태 변화, `@keyframes` + `animation`은 복잡한 동작을 정의한다. |
+| 7 | JS 실행 컨텍스트 & 클로저 | 실행 컨텍스트가 스코프 체인을 형성하고, 클로저는 외부 변수를 기억하는 함수다. |
+| 8 | this 바인딩 & 프로토타입 | this는 호출 방식에 따라 결정되고, 프로토타입 체인으로 상속을 구현한다. |
+| 9 | 이벤트 루프 | 콜 스택 → 마이크로태스크(Promise) → 매크로태스크(setTimeout) 순으로 실행된다. |
+| 10 | Promise & async/await | Promise로 비동기를 체이닝하고, async/await로 동기적 흐름으로 작성한다. |
 
 ---
 
@@ -23,16 +23,17 @@
 HTML 구조 (Day 1-2)
 ├── 시맨틱 태그 → 접근성 향상 → SEO 최적화
 │
-CSS 스타일링 (Day 3-7)
+CSS 스타일링 (Day 3-6)
 ├── Box Model → Flexbox / Grid (레이아웃 기초)
 ├── Flexbox(1D) ↔ Grid(2D) → 반응형 디자인과 결합
 ├── 반응형 → 미디어 쿼리 + 유동 단위
 └── 애니메이션 → transition(간단) / keyframes(복잡)
 │
-JavaScript 동작 (Day 8-10)
+JavaScript 동작 (Day 7-10)
 ├── 실행 컨텍스트 → 스코프 체인 → 클로저
-├── this 바인딩 → 실행 컨텍스트의 thisBinding 결정
-└── 이벤트 루프 → 비동기 처리 → Promise 체이닝
+├── this 바인딩 → 프로토타입 체인 → 상속
+├── 이벤트 루프 → 비동기 처리
+└── Promise → async/await → 비동기 흐름 제어
 ```
 
 > 연결 포인트: HTML 구조 위에 CSS 레이아웃을 입히고, JavaScript가 동적 동작을 제어한다.
@@ -46,7 +47,7 @@ JavaScript 동작 (Day 8-10)
 - [ ] `<img>`에 적절한 alt 텍스트를 작성할 수 있다
 - [ ] ARIA role과 속성의 용도를 설명할 수 있다
 
-### CSS (Day 3-7)
+### CSS (Day 3-6)
 - [ ] `box-sizing: border-box`가 왜 필요한지 설명할 수 있다
 - [ ] Flexbox로 수평·수직 가운데 정렬을 구현할 수 있다
 - [ ] Grid로 2행 3열 레이아웃을 만들 수 있다
@@ -126,5 +127,8 @@ console.log('D');
 **A8.** 자신만의 this를 갖지 않고, 선언 시점의 상위 스코프에서 this를 상속받는다(렉시컬 this).
 
 **A9.** 생성 단계(Creation Phase): 변수·함수 선언을 메모리에 등록. 실행 단계(Execution Phase): 코드를 한 줄씩 실행하며 값을 할당.
+
+**A10.** 순수 장식용 이미지에 사용한다. 스크린 리더가 해당 이미지를 무시하도록 의도적으로 비워둔다.
+��계(Creation Phase): 변수·함수 선언을 메모리에 등록. 실행 단계(Execution Phase): 코드를 한 줄씩 실행하며 값을 할당.
 
 **A10.** 순수 장식용 이미지에 사용한다. 스크린 리더가 해당 이미지를 무시하도록 의도적으로 비워둔다.

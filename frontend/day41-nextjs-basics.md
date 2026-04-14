@@ -39,7 +39,7 @@ async function Page() {
 // App Router에서 SSG (기본값 — fetch 결과 캐시됨)
 async function Page() {
   const data = await fetch('https://api.example.com/posts');
-  // cache: 'force-cache'가 기본값
+  // Next.js 14: force-cache 기본, Next.js 15+: no-store 기본
   return <div>{/* 렌더링 */}</div>;
 }
 ```

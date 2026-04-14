@@ -4,129 +4,136 @@
 
 | Day | 주제 | 1줄 요약 |
 |-----|------|----------|
-| 47 | React 심화 — Hooks 원리 | Hooks는 호출 순서 기반 링크드 리스트로 관리되며, 조건부 호출이 금지되는 이유가 여기에 있다. |
-| 48 | React 심화 — 상태 관리 | 전역 상태는 서버 상태(React Query)와 클라이언트 상태(Zustand 등)를 분리하는 것이 핵심이다. |
-| 49 | React 심화 — 렌더링 최적화 | React는 상태 변경 시 서브트리를 재렌더링하며, memo/useMemo/useCallback으로 불필요한 렌더를 방지한다. |
-| 50 | React 심화 — Concurrent Features | Concurrent Mode는 렌더링을 중단·재개 가능하게 하여 UI 응답성을 높인다. |
-| 51 | Next.js — SSR/SSG/ISR | SSR은 요청마다, SSG는 빌드 시, ISR은 주기적으로 페이지를 생성하며 용도에 따라 선택한다. |
-| 52 | Next.js — App Router & RSC | Server Component는 JS 번들 없이 서버에서 렌더링되어 클라이언트 번들 크기를 줄인다. |
-| 53 | TypeScript 심화 — 타입 시스템 | 제네릭, 조건부 타입, infer를 활용하면 타입 수준에서 로직을 표현할 수 있다. |
-| 54 | TypeScript 심화 — 실전 패턴 | Discriminated Union과 Branded Type으로 런타임 에러를 컴파일 타임에 잡는다. |
-| 55 | 테스팅 — 단위/통합 테스트 | 테스트는 구현이 아닌 행동을 검증해야 하며, Testing Library는 이 철학을 따른다. |
-| 56 | 테스팅 — E2E & 테스트 전략 | E2E는 사용자 시나리오를 검증하고, 테스트 피라미드에 따라 단위 > 통합 > E2E 비율을 유지한다. |
+| 47 | Web Worker, 디바운스/스로틀, rAF, V8 심화 | Web Worker로 메인 스레드 블로킹을 방지하고, 디바운스/스로틀/rAF로 고빈도 이벤트를 제어한다. |
+| 48 | Service Worker, 캐시 전략, WebSocket/SSE | Service Worker는 오프라인 캐시와 푸시 알림을 가능하게 하고, WebSocket/SSE는 실시간 통신을 담당한다. |
+| 49 | Webpack 핵심 개념 | Entry → Loader → Plugin → Output 파이프라인으로 모듈을 번들링하고, 코드 스플리팅으로 최적화한다. |
+| 50 | Vite, HMR | Vite는 ESM 기반 dev 서버로 빠른 시작과 HMR을 제공하며, 프로덕션은 Rollup으로 번들링한다. |
+| 51 | 패키지 관리, 모노레포, ESLint | npm/pnpm의 의존성 관리 방식을 이해하고, 모노레포와 ESLint로 코드 품질을 유지한다. |
+| 52 | 디자인 시스템, 디자인 토큰, 접근성 실전 | 디자인 토큰으로 일관된 UI를 구축하고, 접근성(a11y)을 실전에서 적용한다. |
+| 53 | 테스팅 전략, 테스팅 트로피 | 테스팅 트로피는 통합 테스트를 중심에 두며, 정적 분석 → 단위 → 통합 → E2E 순으로 구성된다. |
+| 54 | Vitest, React Testing Library | Vitest는 Vite 기반 테스트 러너이고, RTL은 사용자 행동 중심으로 컴포넌트를 테스트한다. |
+| 55 | Playwright, Storybook, E2E | Playwright로 크로스 브라우저 E2E 테스트를 수행하고, Storybook으로 컴포넌트를 독립 개발·문서화한다. |
+| 56 | GitHub Actions, CI/CD | GitHub Actions로 린트·테스트·빌드·배포를 자동화하여 지속적 통합/배포 파이프라인을 구축한다. |
 
 ---
 
 ## 🗺️ 개념 연결 지도
 
 ```
-[Day 47: Hooks 원리]
+[Day 47: Web Worker / 디바운스·스로틀 / rAF / V8]
     │
-    ├── useState/useEffect → 클로저 + Fiber 노드
-    │
-    ▼
-[Day 48: 상태 관리]
-    │
-    ├── 서버 상태 (React Query) ←── [Day 51-52: Next.js SSR/RSC]
-    │                                     │
-    ├── 클라이언트 상태 (Zustand)          │
-    │                                     ▼
-    ▼                              Server Component에서
-[Day 49: 렌더링 최적화]            직접 데이터 fetch
-    │
-    ├── memo, useMemo, useCallback
-    ├── 가상 DOM diffing
+    ├── Web Worker ──► [Day 48: Service Worker] (Worker 확장)
+    ├── rAF ──────────► 애니메이션 최적화 ──► [Day 50: HMR] (빠른 피드백)
     │
     ▼
-[Day 50: Concurrent Features]
+[Day 48: Service Worker / 캐시 전략 / WebSocket·SSE]
     │
-    ├── useTransition, Suspense
-    ├── 렌더링 우선순위 제어
-    │
-    ▼
-[Day 51: SSR/SSG/ISR] ──────► [Day 52: App Router & RSC]
-    │                              │
-    ├── getServerSideProps          ├── 'use client' 경계
-    ├── getStaticProps              ├── Server Actions
-    │                              │
-    ▼                              ▼
-[Day 53: TypeScript 타입 시스템] ◄── 타입 안전한 API 응답 처리
-    │
-    ├── 제네릭, 조건부 타입, infer
+    ├── 캐시 전략 ──► [Day 49: Webpack] 빌드 산출물 캐싱
+    ├── WebSocket/SSE ──► 실시간 데이터 ──► [Day 56: CI/CD] 배포 알림
     │
     ▼
-[Day 54: TypeScript 실전 패턴]
+[Day 49: Webpack 핵심 개념]
     │
-    ├── Discriminated Union ──► [Day 48: 상태 관리] 액션 타입 정의
-    ├── Branded Type ──────────► API 응답 ID 타입 안전성
-    │
-    ▼
-[Day 55: 단위/통합 테스트]
-    │
-    ├── Jest + Testing Library
-    ├── 행동 기반 테스트
+    ├── Loader/Plugin 체계
+    ├── 코드 스플리팅, 트리 셰이킹
     │
     ▼
-[Day 56: E2E & 테스트 전략]
+[Day 50: Vite / HMR]
     │
-    ├── Playwright/Cypress
-    ├── 테스트 피라미드
-    └── CI/CD 통합
+    ├── ESM 기반 dev 서버 ◄── Webpack 대비 빠른 시작
+    ├── HMR ──► [Day 54: Vitest] (Vite 기반 테스트)
+    │
+    ▼
+[Day 51: 패키지 관리 / 모노레포 / ESLint]
+    │
+    ├── pnpm ──► [Day 52: 디자인 시스템] 패키지로 배포
+    ├── ESLint ──► [Day 53: 테스팅 전략] 정적 분석 계층
+    │
+    ▼
+[Day 52: 디자인 시스템 / 디자인 토큰 / 접근성]
+    │
+    ├── 디자인 토큰 ──► 일관된 UI
+    ├── 접근성 ──► [Day 55: Storybook] a11y 애드온
+    │
+    ▼
+[Day 53: 테스팅 전략 / 테스팅 트로피]
+    │
+    ├── 정적 분석 ◄── ESLint/TypeScript
+    ├── 단위·통합 ──► [Day 54: Vitest + RTL]
+    ├── E2E ────────► [Day 55: Playwright]
+    │
+    ▼
+[Day 54: Vitest / React Testing Library]
+    │
+    ├── Vitest ◄── Vite 생태계
+    ├── RTL ──► 행동 기반 테스트
+    │
+    ▼
+[Day 55: Playwright / Storybook / E2E]
+    │
+    ├── Playwright ──► [Day 56: CI/CD] 자동화
+    ├── Storybook ──► 컴포넌트 문서화 + 시각적 테스트
+    │
+    ▼
+[Day 56: GitHub Actions / CI/CD]
+    │
+    └── lint → test → build → deploy 파이프라인
 ```
 
 ---
 
 ## ✅ 자가 점검 체크리스트
 
-### Day 47: Hooks 원리
-- [ ] Hooks가 호출 순서에 의존하는 이유를 Fiber 구조로 설명할 수 있는가?
-- [ ] useEffect의 클린업 함수 실행 시점을 정확히 아는가?
-- [ ] 커스텀 Hook을 만들어 로직을 재사용할 수 있는가?
+### Day 47: Web Worker, 디바운스/스로틀, rAF, V8 심화
+- [ ] Web Worker와 메인 스레드 간 통신 방식(postMessage)을 설명할 수 있는가?
+- [ ] 디바운스와 스로틀의 차이와 각각의 적합한 사용 사례를 아는가?
+- [ ] requestAnimationFrame이 setTimeout보다 애니메이션에 적합한 이유를 설명할 수 있는가?
+- [ ] V8의 히든 클래스, 인라인 캐싱 등 최적화 원리를 이해하는가?
 
-### Day 48: 상태 관리
-- [ ] 서버 상태와 클라이언트 상태의 차이를 설명할 수 있는가?
-- [ ] React Query의 staleTime과 cacheTime 차이를 아는가?
-- [ ] Zustand/Jotai 등 경량 상태 관리 라이브러리의 동작 원리를 이해하는가?
+### Day 48: Service Worker, 캐시 전략, WebSocket/SSE
+- [ ] Service Worker의 생명주기(install → activate → fetch)를 설명할 수 있는가?
+- [ ] Cache First, Network First, Stale-While-Revalidate 전략의 차이를 아는가?
+- [ ] WebSocket과 SSE의 차이점과 각각의 적합한 사용 사례를 설명할 수 있는가?
 
-### Day 49: 렌더링 최적화
-- [ ] React.memo의 얕은 비교 동작을 설명할 수 있는가?
-- [ ] useMemo와 useCallback의 적절한 사용 시점을 판단할 수 있는가?
-- [ ] React DevTools Profiler로 불필요한 렌더링을 찾을 수 있는가?
+### Day 49: Webpack 핵심 개념
+- [ ] Entry, Output, Loader, Plugin의 역할을 각각 설명할 수 있는가?
+- [ ] 코드 스플리팅과 트리 셰이킹의 원리를 이해하는가?
+- [ ] Loader와 Plugin의 차이를 설명할 수 있는가?
 
-### Day 50: Concurrent Features
-- [ ] useTransition과 useDeferredValue의 차이를 설명할 수 있는가?
-- [ ] Suspense의 동작 원리(Promise throw)를 이해하는가?
-- [ ] startTransition이 긴급/비긴급 업데이트를 분리하는 방식을 아는가?
+### Day 50: Vite, HMR
+- [ ] Vite가 Webpack보다 dev 서버 시작이 빠른 이유를 설명할 수 있는가?
+- [ ] HMR의 동작 원리와 상태 보존 방식을 이해하는가?
+- [ ] Vite의 프로덕션 빌드가 Rollup을 사용하는 이유를 아는가?
 
-### Day 51: SSR/SSG/ISR
-- [ ] SSR, SSG, ISR 각각의 적합한 사용 사례를 제시할 수 있는가?
-- [ ] hydration 과정과 hydration mismatch 원인을 설명할 수 있는가?
-- [ ] ISR의 revalidate 동작 방식을 이해하는가?
+### Day 51: 패키지 관리, 모노레포, ESLint
+- [ ] npm과 pnpm의 node_modules 구조 차이를 설명할 수 있는가?
+- [ ] 모노레포의 장점과 도구(Turborepo, Nx 등)를 이해하는가?
+- [ ] ESLint 설정 파일을 작성하고 커스텀 규칙을 적용할 수 있는가?
 
-### Day 52: App Router & RSC
-- [ ] Server Component와 Client Component의 경계를 올바르게 설정할 수 있는가?
-- [ ] 'use client' 지시어의 의미와 영향 범위를 아는가?
-- [ ] Server Actions의 동작 방식을 설명할 수 있는가?
+### Day 52: 디자인 시스템, 디자인 토큰, 접근성 실전
+- [ ] 디자인 토큰의 개념과 계층 구조(global → semantic → component)를 설명할 수 있는가?
+- [ ] WCAG 기준의 색상 대비, 키보드 내비게이션을 실전에서 적용할 수 있는가?
+- [ ] 디자인 시스템의 구성 요소(토큰, 컴포넌트, 문서)를 이해하는가?
 
-### Day 53: TypeScript 타입 시스템
-- [ ] 제네릭 제약 조건(extends)을 활용할 수 있는가?
-- [ ] 조건부 타입과 infer로 타입을 추출할 수 있는가?
-- [ ] Mapped Type과 Template Literal Type을 사용할 수 있는가?
+### Day 53: 테스팅 전략, 테스팅 트로피
+- [ ] 테스팅 트로피와 테스팅 피라미드의 차이를 설명할 수 있는가?
+- [ ] 각 테스트 계층(정적 분석, 단위, 통합, E2E)의 역할과 비용을 아는가?
+- [ ] 테스트 커버리지와 테스트 신뢰도의 관계를 이해하는가?
 
-### Day 54: TypeScript 실전 패턴
-- [ ] Discriminated Union으로 안전한 분기 처리를 구현할 수 있는가?
-- [ ] Branded Type의 필요성과 구현 방법을 아는가?
-- [ ] satisfies 연산자의 용도를 설명할 수 있는가?
+### Day 54: Vitest, React Testing Library
+- [ ] Vitest의 주요 API(describe, it, expect)를 사용할 수 있는가?
+- [ ] RTL의 쿼리 우선순위(getByRole > getByText > getByTestId)를 아는가?
+- [ ] userEvent로 사용자 인터랙션을 시뮬레이션할 수 있는가?
 
-### Day 55: 단위/통합 테스트
-- [ ] Testing Library의 쿼리 우선순위를 아는가?
-- [ ] 비동기 테스트에서 waitFor/findBy를 올바르게 사용할 수 있는가?
-- [ ] MSW로 API를 모킹하여 통합 테스트를 작성할 수 있는가?
+### Day 55: Playwright, Storybook, E2E
+- [ ] Playwright로 기본 E2E 테스트를 작성할 수 있는가?
+- [ ] Storybook의 Story 작성법과 활용 방법을 아는가?
+- [ ] 시각적 회귀 테스트의 개념을 이해하는가?
 
-### Day 56: E2E & 테스트 전략
-- [ ] Playwright의 기본 테스트를 작성할 수 있는가?
-- [ ] 테스트 피라미드의 각 계층별 역할을 설명할 수 있는가?
-- [ ] CI에서 테스트를 자동화하는 방법을 아는가?
+### Day 56: GitHub Actions, CI/CD
+- [ ] GitHub Actions 워크플로우 YAML을 작성할 수 있는가?
+- [ ] CI와 CD의 차이를 설명할 수 있는가?
+- [ ] 캐싱, 병렬 실행 등 CI 최적화 기법을 아는가?
 
 ---
 
@@ -134,127 +141,99 @@
 
 ### 취약 영역별 보충 자료
 
-**Hooks 원리가 부족하다면:**
-- React 소스코드의 `ReactFiberHooks.js` 읽기
-- "Under the Hood of React Hooks" 시리즈 정독
-- 직접 미니 useState 구현해보기
+**Web Worker / 비동기 최적화가 부족하다면:**
+- Web Worker로 이미지 처리 또는 대용량 데이터 정렬 구현해보기
+- 디바운스/스로틀을 직접 구현하고 검색 입력에 적용
+- rAF 기반 스크롤 애니메이션 만들어보기
 
-**상태 관리 선택이 어렵다면:**
-- 프로젝트 규모별 상태 관리 의사결정 트리 만들기
-- React Query + Zustand 조합으로 Todo 앱 구현
-- 각 라이브러리의 번들 사이즈와 러닝 커브 비교
+**Service Worker / 캐시 전략이 어렵다면:**
+- Workbox 라이브러리로 캐시 전략 실습
+- PWA 튜토리얼을 따라 오프라인 지원 앱 만들기
 
-**렌더링 최적화 판단이 어렵다면:**
-- React DevTools Profiler 실습 (Highlight Updates 켜기)
-- 의도적으로 느린 컴포넌트를 만들고 최적화 적용해보기
-- "Before You memo()" (Dan Abramov) 글 읽기
+**번들러(Webpack/Vite)가 어렵다면:**
+- Webpack 설정을 처음부터 직접 작성해보기 (CRA 없이)
+- Vite 플러그인 하나를 직접 만들어보기
+- 번들 분석 도구(webpack-bundle-analyzer, rollup-plugin-visualizer)로 번들 크기 분석
 
-**TypeScript 타입 조작이 어렵다면:**
-- type-challenges 저장소에서 easy → medium 풀기
-- 실제 라이브러리(Zod, tRPC)의 타입 정의 읽기
+**테스팅이 어렵다면:**
+- Kent C. Dodds의 Testing Trophy 글 정독
+- 기존 프로젝트에 Vitest + RTL로 테스트 추가해보기
+- Playwright로 로그인 → 대시보드 시나리오 E2E 테스트 작성
 
-**테스트 작성이 어렵다면:**
-- Kent C. Dodds의 Testing Trophy 글 읽기
-- 기존 프로젝트에 테스트 커버리지 50% 달성 도전
+**CI/CD가 어렵다면:**
+- 개인 프로젝트에 GitHub Actions로 lint → test → deploy 파이프라인 구축
+- GitHub Actions 마켓플레이스에서 유용한 액션 탐색
 
 ---
 
 ## 🧪 미니 퀴즈 10문제
 
-### Q1. Hooks 호출 규칙
-다음 코드의 문제점은?
+### Q1. Web Worker
+Web Worker에서 DOM에 직접 접근할 수 없는 이유는?
 
-```jsx
-function Component({ show }) {
-  if (show) {
-    const [value, setValue] = useState('');
-  }
-  useEffect(() => { /* ... */ }, []);
-}
-```
+### Q2. 디바운스 vs 스로틀
+검색 입력 자동완성에는 디바운스와 스로틀 중 어느 것이 적합하고, 그 이유는?
 
-### Q2. 서버 상태 vs 클라이언트 상태
-React Query의 `staleTime: Infinity`로 설정하면 어떤 동작이 달라지는가?
+### Q3. Service Worker 캐시 전략
+Stale-While-Revalidate 전략의 동작 방식을 설명하라.
 
-### Q3. 렌더링 최적화
-`React.memo`로 감싼 컴포넌트가 여전히 리렌더링되는 경우 2가지를 설명하라.
+### Q4. Webpack vs Vite
+Vite의 dev 서버가 Webpack보다 빠른 핵심 이유는?
 
-### Q4. Concurrent Features
-`useTransition`과 `useDeferredValue`의 핵심 차이는?
+### Q5. HMR
+HMR(Hot Module Replacement)이 전체 페이지 리로드보다 유리한 점 2가지는?
 
-### Q5. SSR vs SSG
-뉴스 사이트의 메인 페이지와 About 페이지에 각각 어떤 렌더링 전략이 적합한가?
+### Q6. pnpm
+pnpm이 npm보다 디스크 공간을 절약하는 원리는?
 
-### Q6. Server Component
-다음 중 Server Component에서 사용할 수 없는 것은?
-- (a) async/await
-- (b) useState
-- (c) 데이터베이스 직접 쿼리
-- (d) 다른 Server Component import
+### Q7. 테스팅 트로피
+테스팅 트로피에서 통합 테스트를 가장 큰 비중으로 두는 이유는?
 
-### Q7. TypeScript 조건부 타입
-다음 타입의 결과는?
+### Q8. React Testing Library
+다음 중 RTL의 쿼리 우선순위가 가장 높은 것은?
+- (a) getByTestId
+- (b) getByText
+- (c) getByRole
+- (d) getByPlaceholderText
 
-```typescript
-type ExtractReturn<T> = T extends (...args: any[]) => infer R ? R : never;
-type Result = ExtractReturn<(x: number) => string>;
-```
+### Q9. Playwright
+Playwright가 Cypress 대비 갖는 주요 장점 2가지는?
 
-### Q8. Discriminated Union
-다음 코드에서 TypeScript가 에러를 잡아주는 이유는?
-
-```typescript
-type Shape =
-  | { kind: 'circle'; radius: number }
-  | { kind: 'square'; side: number };
-
-function area(s: Shape) {
-  if (s.kind === 'circle') {
-    return s.side * s.side; // Error!
-  }
-}
-```
-
-### Q9. Testing Library 쿼리 우선순위
-`getByTestId`보다 `getByRole`을 우선 사용해야 하는 이유는?
-
-### Q10. E2E 테스트
-테스트 피라미드에서 E2E 테스트를 가장 적게 유지해야 하는 이유 2가지는?
+### Q10. GitHub Actions
+GitHub Actions에서 `actions/cache`를 사용하는 이유는?
 
 ---
 
 ## ✅ 정답
 
 ### A1.
-조건문 안에서 Hook을 호출하면 렌더링마다 Hook 호출 순서가 달라질 수 있다. React는 Hook을 호출 순서(인덱스)로 관리하므로, 순서가 바뀌면 상태가 꼬인다. Hook은 항상 컴포넌트 최상위에서 호출해야 한다.
+Web Worker는 메인 스레드와 별도의 스레드에서 실행되며, DOM은 스레드 안전하지 않아 메인 스레드에서만 접근 가능하다. Worker는 postMessage를 통해 메인 스레드와 데이터를 주고받는 방식으로 통신한다.
 
 ### A2.
-`staleTime: Infinity`로 설정하면 캐시된 데이터가 절대 stale(오래됨) 상태가 되지 않는다. 따라서 윈도우 포커스, 컴포넌트 마운트 시 자동 refetch가 발생하지 않는다. 수동으로 `invalidateQueries`를 호출해야만 새 데이터를 가져온다.
+디바운스가 적합하다. 사용자가 타이핑을 멈춘 후 일정 시간이 지나면 API를 호출하므로, 타이핑 중 불필요한 요청을 방지한다. 스로틀은 일정 간격으로 실행하므로 타이핑 중에도 요청이 발생하여 비효율적이다.
 
 ### A3.
-1. props로 매 렌더마다 새로운 객체/배열/함수 참조가 전달되는 경우 (얕은 비교 실패)
-2. 컴포넌트 내부에서 useContext를 사용하고, 해당 Context 값이 변경된 경우 (memo를 우회)
+캐시된 응답을 즉시 반환(Stale)하면서, 동시에 백그라운드에서 네트워크 요청을 보내 캐시를 갱신(Revalidate)한다. 사용자는 빠른 응답을 받고, 다음 요청부터 최신 데이터를 사용하게 된다.
 
 ### A4.
-- `useTransition`: 상태 업데이트를 트리거하는 쪽에서 사용. `startTransition`으로 감싼 setState를 비긴급으로 표시.
-- `useDeferredValue`: 값을 소비하는 쪽에서 사용. 전달받은 값의 업데이트를 지연시켜 이전 값을 잠시 유지.
+Vite는 개발 시 번들링하지 않고 브라우저의 네이티브 ESM을 활용하여 요청된 모듈만 변환·제공한다. Webpack은 전체 의존성 그래프를 번들링한 후 서빙하므로 프로젝트가 클수록 시작이 느려진다.
 
 ### A5.
-- 메인 페이지: ISR (뉴스는 자주 업데이트되지만 실시간일 필요는 없으므로 `revalidate: 60` 등으로 주기적 갱신)
-- About 페이지: SSG (거의 변경되지 않는 정적 콘텐츠이므로 빌드 시 생성)
+1. 애플리케이션 상태(폼 입력, 스크롤 위치 등)가 유지되어 개발 흐름이 끊기지 않는다.
+2. 변경된 모듈만 교체하므로 전체 리로드보다 훨씬 빠르다.
 
 ### A6.
-**(b) useState** — Server Component는 서버에서 실행되므로 클라이언트 상태(useState, useEffect 등)를 사용할 수 없다.
+pnpm은 content-addressable store에 패키지를 한 번만 저장하고, 각 프로젝트의 node_modules에는 하드 링크(또는 심볼릭 링크)를 생성한다. 동일 패키지를 여러 프로젝트에서 사용해도 디스크에 한 벌만 존재한다.
 
 ### A7.
-`Result`는 `string`이다. `ExtractReturn`은 함수 타입의 반환 타입을 `infer R`로 추출한다. `(x: number) => string`의 반환 타입이 `string`이므로 결과는 `string`.
+통합 테스트는 여러 모듈이 함께 동작하는 것을 검증하므로 비용 대비 신뢰도가 가장 높다. 단위 테스트는 개별 함수만 검증하여 통합 시 문제를 놓칠 수 있고, E2E는 느리고 불안정하다.
 
 ### A8.
-`s.kind === 'circle'`로 좁혀진 블록 안에서 `s`의 타입은 `{ kind: 'circle'; radius: number }`이다. 이 타입에는 `side` 프로퍼티가 존재하지 않으므로 TypeScript가 컴파일 에러를 발생시킨다. 이것이 Discriminated Union의 타입 좁히기(narrowing) 효과다.
+**(c) getByRole** — 접근성 트리 기반으로 요소를 찾아 실제 사용자 경험에 가장 가깝다. 우선순위: getByRole > getByText > getByPlaceholderText > getByTestId.
 
 ### A9.
-`getByRole`은 접근성 트리를 기반으로 요소를 찾으므로, 실제 사용자(스크린 리더 포함)가 인식하는 방식과 동일하게 테스트한다. `getByTestId`는 구현 세부사항(data-testid 속성)에 의존하므로 접근성을 검증하지 못하고, 사용자 경험과 괴리가 생긴다.
+1. 크로스 브라우저 지원 — Chromium, Firefox, WebKit 모두 네이티브로 지원한다.
+2. 멀티 탭/멀티 컨텍스트 — 여러 브라우저 컨텍스트를 동시에 제어할 수 있다.
 
 ### A10.
-1. 실행 속도가 느려 피드백 루프가 길어진다 (브라우저 구동, 네트워크 요청 등).
-2. 외부 의존성(API, DB, 브라우저)이 많아 flaky(불안정) 테스트가 발생하기 쉽다.
+node_modules나 빌드 캐시를 워크플로우 실행 간에 재사용하여 의존성 설치 시간을 단축하고 CI 실행 속도를 높이기 위해서다.

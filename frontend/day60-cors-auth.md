@@ -214,7 +214,7 @@ SPA는 클라이언트 시크릿을 안전하게 보관할 수 없다. PKCE(Proo
 
 ```typescript
 // 1. PKCE 생성
-function generatePKCE() {
+async function generatePKCE() {
   const verifier = crypto.randomUUID() + crypto.randomUUID();
   const encoder = new TextEncoder();
   const data = encoder.encode(verifier);

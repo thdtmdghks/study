@@ -42,7 +42,7 @@ document.querySelector('ul').appendChild(li);
 
 ```js
 // XSS 취약 예시
-el.innerHTML = userInput; // ❌ <script> 태그 실행 가능
+el.innerHTML = userInput; // ❌ XSS 위험 (<img onerror> 등 이벤트 핸들러로 스크립트 실행 가능. HTML5에서 <script>는 innerHTML로 삽입 시 실행되지 않음)
 
 // 안전한 방식
 el.textContent = userInput; // ✅ 텍스트로만 처리
@@ -173,7 +173,7 @@ element.addEventListener('click', (e) => {
 stopPropagation()          preventDefault()
 ─────────────────          ─────────────────
 이벤트 전파를 막음          브라우저 기본 동작을 막음
-다른 핸들러 실행 안 됨      이벤트 전파는 계속됨
+부모 요소로 전파 안 됨 (같은 요소의 다른 핸들러는 실행됨. stopImmediatePropagation()은 같은 요소의 핸들러도 중단)      이벤트 전파는 계속됨
 예: 부모 클릭 방지          예: <a> 링크 이동 방지
 ```
 
@@ -291,3 +291,4 @@ form.addEventListener('focus', (e) => {
 4. **GC 부담 감소**: 요소가 제거될 때 개별 리스너를 해제하지 않아도 메모리 누수 위험이 줄어든다.
 
 이 모든 이점은 이벤트 버블링이라는 브라우저의 기본 이벤트 전파 메커니즘 덕분에 가능하다.
+�.

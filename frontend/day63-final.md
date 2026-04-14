@@ -178,14 +178,18 @@
 
 | 구간 | 주제 |
 |---|---|
-| Day 1~7 | HTML/CSS 기초, 시맨틱, 반응형, 접근성 |
-| Day 8~14 | CSS 심화 (Flexbox, Grid, 애니메이션, 방법론) |
-| Day 15~28 | JavaScript 핵심 (ES6+, 비동기, DOM, 이벤트) |
-| Day 29~35 | TypeScript 기초~심화 |
-| Day 36~49 | React 생태계 (훅, 상태관리, 라우팅, SSR/SSG) |
-| Day 50~56 | 테스팅, 빌드 도구, CI/CD |
-| Day 57~62 | 성능 최적화, 보안, 모니터링, 디자인 시스템 |
-| Day 63 | 최종 정리 — Lighthouse, 크로스 브라우저, 면접 |
+| Day 1~6 | HTML/CSS 기초 (시맨틱, 접근성, Box Model, Flexbox/Grid, 반응형, 애니메이션) |
+| Day 7~10 | JavaScript 핵심 (실행 컨텍스트, this, 이벤트 루프, Promise) |
+| Day 12~13 | ES6+, 모듈 시스템 |
+| Day 14~16 | TypeScript |
+| Day 17~21 | DOM, 브라우저 렌더링, JS 엔진, 메모리 |
+| Day 23~28 | 스토리지, React 기초, CSS 도구 |
+| Day 29~34 | React 심화 (Fiber, 패턴, 최적화, Suspense, React 19) |
+| Day 36~42 | 데이터 페칭, 상태 관리, 라우팅, Next.js |
+| Day 43~48 | 성능 최적화 (CWV, 코드 스플리팅, 이미지, Worker, SW) |
+| Day 49~56 | 빌드 도구, 디자인 시스템, 테스팅, CI/CD |
+| Day 58~61 | 설계, 보안, i18n |
+| Day 63 | 최종 정리 |
 
 ### 다음 단계 학습 가이드
 

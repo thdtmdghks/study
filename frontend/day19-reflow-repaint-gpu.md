@@ -89,7 +89,7 @@ Layout과 Paint를 모두 건너뛰고 GPU의 합성 단계에서만 처리된�
 합성만 트리거하는 속성:
   transform (translate, scale, rotate, skew)
   opacity
-  filter (일부 브라우저)
+  filter (※ 별도 합성 레이어로 승격된 요소에서만. 일반 요소에서는 Paint를 트리거함)
 ```
 
 ```
