@@ -43,7 +43,7 @@ Keep-Alive: timeout=5, max=100
 | GET | 리소스 조회 | ✅ | ✅ | ❌ |
 | POST | 리소스 생성 | ❌ | ❌ | ✅ |
 | PUT | 리소스 전체 교체 | ✅ | ❌ | ✅ |
-| PATCH | 리소스 부분 수정 | ❌ | ❌ | ✅ |
+| PATCH | 리소스 부분 수정 | ⚠️ | ❌ | ✅ | (구현에 따라 다름 — RFC 5789: not necessarily idempotent)
 | DELETE | 리소스 삭제 | ✅ | ❌ | ❌ |
 
 #### 주요 상태 코드

@@ -199,16 +199,16 @@ delay = min(base * 2^attempt + random(0, jitter), maxDelay)
 ### 2.7 패턴 조합: 실전 구성
 
 ```
-요청 → [Timeout] → [Retry] → [Circuit Breaker] → [Bulkhead] → 외부 서비스
-                                      │
-                                      ▼ (Open 상태)
-                                  [Fallback]
+요청 → [Timeout] → [Circuit Breaker] → [Retry] → [Bulkhead] → 외부 서비스
+                          │
+                          ▼ (Open 상태)
+                      [Fallback]
 ```
 
 **적용 순서 (바깥 → 안쪽):**
 1. **Timeout** — 전체 요청의 최대 시간 제한
-2. **Retry** — 실패 시 재시도 (Circuit Breaker가 허용할 때만)
-3. **Circuit Breaker** — 연속 실패 시 요청 차단
+2. **Circuit Breaker** — 연속 실패 시 요청 차단
+3. **Retry** — 실패 시 재시도 (Circuit Breaker가 허용할 때만)
 4. **Bulkhead** — 리소스 격리로 장애 전파 방지
 5. **Fallback** — 모든 시도 실패 시 대체 응답
 

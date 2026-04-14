@@ -74,7 +74,7 @@
 
 #### 대표 구현
 
-- **Erlang/OTP**: 경량 프로세스(~300 바이트), 감독 트리(Supervision Tree)
+- **Erlang/OTP**: 경량 프로세스(~300 워드 (~2.4KB, 64비트 기준)), 감독 트리(Supervision Tree)
 - **Akka (Scala/Java)**: JVM 위 액터 시스템, Akka Cluster로 분산 확장
 - **Elixir/Phoenix**: Erlang VM(BEAM) 위에서 동작
 
@@ -127,7 +127,7 @@
 | 언어 | 주요 모델 | 단위 | 스택 크기 | 스케줄링 | 특징 |
 |------|-----------|------|-----------|----------|------|
 | **Go** | CSP | goroutine | ~2 KB (동적) | M:N, 부분 선점 | channel + select |
-| **Erlang** | 액터 | process | ~300 B | 선점적 (리덕션 카운트) | OTP, let-it-crash |
+| **Erlang** | 액터 | process | ~300 워드 (~2.4KB) | 선점적 (리덕션 카운트) | OTP, let-it-crash |
 | **Python** | 코루틴 | coroutine | stackless | 협력적 (이벤트 루프) | GIL 제약, asyncio |
 | **Kotlin** | 코루틴 | coroutine | stackless | 협력적 (디스패처) | structured concurrency |
 | **Java 21+** | 가상 스레드 | virtual thread | 동적 | M:N | Project Loom |

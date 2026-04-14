@@ -136,21 +136,29 @@ Alice                              Bob
 | SHA-256 | 256비트 | ✅ 현재 안전, 널리 사용 |
 | SHA-3 | 가변 | ✅ Keccak 기반, 최신 표준 |
 
-#### 해시 함수의 3대 속성
+#### 해시 함수의 3대 보안 속성
 
 ```
 1. 일방향성 (Pre-image Resistance)
    H(x) = h 가 주어졌을 때, x를 찾는 것이 계산적으로 불가능
 
-2. 충돌 저항성 (Collision Resistance)
-   H(x₁) = H(x₂) 인 서로 다른 x₁, x₂를 찾는 것이 계산적으로 불가능
+2. 제2 역상 저항성 (Second Pre-image Resistance)
+   H(x₁) = h가 주어졌을 때, H(x₂) = h인 다른 x₂를 찾는 것이 불가능
 
-3. 눈사태 효과 (Avalanche Effect)
-   입력이 1비트만 바뀌어도 출력의 약 50%가 변경
+3. 충돌 저항성 (Collision Resistance)
+   H(x₁) = H(x₂) 인 서로 다른 x₁, x₂를 찾는 것이 계산적으로 불가능
+```
+
+#### 바람직한 특성: 눈사태 효과 (Avalanche Effect)
+
+```
+입력이 1비트만 바뀌어도 출력의 약 50%가 변경
 
    "hello"  → 2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e7...
    "hellp"  → 5f3a4a0be34f11b10ac5dec2405eb3b36e1b161e5c1fa742...
               └── 완전히 다른 해시값
+
+※ 눈사태 효과는 보안 속성이 아닌, 좋은 해시 함수의 바람직한 설계 특성이다.
 ```
 
 ---
